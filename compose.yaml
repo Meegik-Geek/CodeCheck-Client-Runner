@@ -2,7 +2,7 @@ services:
   client-runner:
     build: .
     ports:
-      - "4173:4173"
+      - "${RUNNER_PORT:-4173}:4173"
     environment:
       RUNNER_FRAME_ANCESTORS: "'self' http://localhost:* http://127.0.0.1:*"
       RUNNER_CORP: "same-origin"
@@ -14,7 +14,7 @@ services:
       context: .
       dockerfile: Dockerfile.dev
     ports:
-      - "4173:4173"
+      - "${RUNNER_PORT:-4173}:4173"
     volumes:
       - .:/app
       - /app/node_modules
