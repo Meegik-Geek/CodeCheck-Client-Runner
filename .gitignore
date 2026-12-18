@@ -1,0 +1,10 @@
+node_modules/
+dist/
+public/pyodide/
+test-results/
+playwright-report/
+*.tgz
+.env
+.env.*
+money.md
+TASKS.md

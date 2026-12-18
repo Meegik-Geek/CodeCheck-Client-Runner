@@ -1,0 +1,45 @@
+server {
+    listen 4173;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    server_tokens off;
+    include /etc/nginx/conf.d/security-headers.snippet;
+
+    location = /index.html {
+        include /etc/nginx/conf.d/security-headers.snippet;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location = /sandbox.html {
+        add_header Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors ${RUNNER_FRAME_ANCESTORS};" always;
+        add_header Cross-Origin-Opener-Policy "same-origin" always;
+        add_header Cross-Origin-Embedder-Policy "require-corp" always;
+        add_header Cross-Origin-Resource-Policy "${RUNNER_SANDBOX_CORP}" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location = /runner-stdin-sw.js {
+        include /etc/nginx/conf.d/security-headers.snippet;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location /assets/ {
+        include /etc/nginx/conf.d/security-headers.snippet;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    location /pyodide/ {
+        include /etc/nginx/conf.d/security-headers.snippet;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

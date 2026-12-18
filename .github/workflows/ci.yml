@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  build-and-sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build:sdk
+      - run: git diff --exit-code dist-sdk
+      - run: npm run build
+      - run: npm pack --dry-run
+
+  security-e2e:
+    runs-on: ubuntu-latest
+    needs: build-and-sdk
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build production Nginx & E2E images
+        run: docker compose --profile test build client-runner e2e
+
+      - name: Run Playwright Security & Abuse Suite
+        run: docker compose --profile test run --rm e2e
+
+      - name: Stop containers
+        if: always()
+        run: docker compose --profile test down

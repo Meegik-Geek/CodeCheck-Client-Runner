@@ -1,0 +1,36 @@
+services:
+  client-runner:
+    build: .
+    ports:
+      - "4173:4173"
+    environment:
+      RUNNER_FRAME_ANCESTORS: "'self' http://localhost:* http://127.0.0.1:*"
+      RUNNER_CORP: "same-origin"
+      RUNNER_SANDBOX_CORP: "cross-origin"
+
+  client-runner-dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "4173:4173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+  e2e:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    depends_on:
+      - client-runner
+    network_mode: "service:client-runner"
+    environment:
+      RUNNER_BASE_URL: "http://127.0.0.1:4173"
+      RUNNER_SANDBOX_URL: "http://localhost:4173/sandbox.html"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: ["npx", "playwright", "test"]

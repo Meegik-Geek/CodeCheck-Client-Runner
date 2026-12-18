@@ -1,0 +1,63 @@
+{
+  "name": "codecheck-client-runner",
+  "version": "0.1.0",
+  "description": "Isolated browser-side code execution and compilation runner SDK (QuickJS-WASM + Pyodide + cross-origin sandbox).",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "code-runner",
+    "sandbox",
+    "webassembly",
+    "pyodide",
+    "quickjs",
+    "web-worker",
+    "iframe-sandbox",
+    "playground"
+  ],
+  "main": "./dist-sdk/index.js",
+  "module": "./dist-sdk/index.js",
+  "types": "./dist-sdk/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist-sdk/index.d.ts",
+      "import": "./dist-sdk/index.js"
+    }
+  },
+  "homepage": "https://github.com/Meegik-Geek/CodeCheck-Client-Runner",
+  "bugs": {
+    "url": "https://github.com/Meegik-Geek/CodeCheck-Client-Runner/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Meegik-Geek/CodeCheck-Client-Runner.git"
+  },
+  "files": [
+    "dist-sdk",
+    "README.md",
+    "README.uk.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 4173 --strictPort",
+    "predev": "node scripts/copy-pyodide.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "prebuild": "node scripts/copy-pyodide.mjs",
+    "build:sdk": "tsc -p tsconfig.sdk.json && vite build --config vite.sdk.config.ts",
+    "prepare": "node scripts/prepare-sdk.mjs",
+    "preview": "vite preview",
+    "prepreview": "node scripts/copy-pyodide.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "pyodide": "0.27.7",
+    "quickjs-emscripten": "^0.32.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.0"
+  }
+}
